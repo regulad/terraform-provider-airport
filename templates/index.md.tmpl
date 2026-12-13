@@ -1,0 +1,43 @@
+---
+page_title: "AirPort Provider"
+description: |-
+  Manages the configuration of Apple AirPort base stations.
+---
+
+# AirPort Provider
+
+Manages the configuration of an Apple AirPort base station over the AirPort
+Configuration Protocol (ACP), which AirPort Utility speaks on TCP port 5009.
+
+The provider is built for [OpenTofu](https://opentofu.org).
+
+## Installation
+
+Builds are served from the provider mirror at `https://opentofu.regulad.xyz/`,
+under the address `registry.opentofu.org/regulad/airport`. Add the mirror to
+the CLI configuration, after `direct`, so that every other provider still
+comes from its registry:
+
+```hcl
+provider_installation {
+  direct {
+    exclude = ["registry.opentofu.org/regulad/airport"]
+  }
+  network_mirror {
+    url     = "https://opentofu.regulad.xyz/"
+    include = ["registry.opentofu.org/regulad/airport"]
+  }
+}
+```
+
+Then lock it from the mirror:
+
+```shell
+tofu providers lock -net-mirror=https://opentofu.regulad.xyz/ registry.opentofu.org/regulad/airport
+```
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
