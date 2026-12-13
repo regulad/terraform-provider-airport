@@ -13,6 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	"github.com/regulad/terraform-provider-airport/internal/acp"
 )
 
 // Address is the provider's address, under which the mirror at
@@ -88,10 +90,21 @@ func (p *AirPortProvider) Configure(ctx context.Context, req provider.ConfigureR
 		resp.Diagnostics.AddError("Missing password",
 			"Set password or "+EnvPassword+" to the base station's password.")
 	}
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	client := &acp.Client{Host: host, Password: password}
+	resp.ResourceData = client
+	resp.DataSourceData = client
 }
 
 func (p *AirPortProvider) Resources(_ context.Context) []func() resource.Resource {
-	return nil
+	return []func() resource.Resource{
+		NewBaseStationResource,
+		NewInternetResource,
+		NewNetworkResource,
+		NewWiFiRadioResource,
+	}
 }
 
 func (p *AirPortProvider) DataSources(_ context.Context) []func() datasource.DataSource {

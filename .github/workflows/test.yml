@@ -81,4 +81,4 @@ jobs:
         with:
           tofu_version: 1.13.11
           tofu_wrapper: false
-      - run: make testacc
+      - run: make test

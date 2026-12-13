@@ -1,5 +1,12 @@
+ACP
 AirPort
+BSSID
 golangci
 golangci-lint
+IPPROTO
+NTP
 OpenTofu
+PMP
+setsockopt
+syslog
 tfplugindocs

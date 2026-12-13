@@ -20,12 +20,13 @@ docs-validate:
 fmt:
 	golangci-lint fmt
 
-# The unit tests; the resource tests skip without TF_ACC.
+# The unit tests, and the schema checks of every resource.
 test:
 	go test -v -cover -timeout=120s ./...
 
-# Every test, the resource tests included, which drive OpenTofu.
-testacc:
-	TF_ACC=1 go test -v -cover -timeout 20m ./...
+# The live tests, against a real base station: see internal/acp/live_test.go
+# and dryrun_test.go. They change nothing.
+testlive:
+	AIRPORT_LIVE=1 go test -v -count=1 -run '^TestLive' ./internal/acp/
 
-.PHONY: default build install lint generate docs-validate fmt test testacc
+.PHONY: default build install lint generate docs-validate fmt test testlive
