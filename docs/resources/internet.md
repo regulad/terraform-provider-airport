@@ -2,18 +2,24 @@
 page_title: "airport_internet Resource - AirPort"
 subcategory: ""
 description: |-
-  How the base station's WAN port connects to the Internet. A base station has one; import it with any ID. Destroying it only removes it from state.
+  How the base station's WAN port connects, AirPort Utility's Internet tab and its Internet Options. A base station has one; import it with any ID. Destroying it only removes it from state.
 ---
 
 # `airport_internet` (Resource)
 
-How the base station's WAN port connects to the Internet. A base station has one; import it with any ID. Destroying it only removes it from state.
+How the base station's WAN port connects, AirPort Utility's Internet tab and its Internet Options. A base station has one; import it with any ID. Destroying it only removes it from state.
 
 ## Example Usage
 
 ```terraform
+# A base station that takes its address from DHCP and configures IPv6
+# automatically, as AirPort Utility sets one up.
 resource "airport_internet" "this" {
-  connect_using = "dhcp"
+  connect_using           = "dhcp"
+  ethernet_wan_port       = "automatic"
+  ipv6_configure          = "automatically"
+  ipv6_mode               = "router"
+  global_hostname_enabled = false
 }
 ```
 
@@ -22,19 +28,44 @@ resource "airport_internet" "this" {
 
 ### Required
 
-- `connect_using` (String) How it connects, which AirPort Utility calls Connect Using (`waCV`): `dhcp`, its address from a DHCP server.
+- `connect_using` (String) How it connects (`waCV`): `dhcp`, `static` or `pppoe`.
+- `ethernet_wan_port` (String) The Ethernet WAN port's speed and duplex (`waSD`): `automatic`, `10-half`, `10-full`, `100-half`, `100-full`, `1000-half`, `1000-full` or `disabled`.
+- `global_hostname_enabled` (Boolean) Use dynamic global hostname (`wbEn`).
+- `ipv6_configure` (String) Configure IPv6 (`6aut`): `automatically` or `manually`.
+- `ipv6_mode` (String) The IPv6 mode (`6cfg`), by AirPort Utility's labels: `link-local-only`, `host`, `tunnel` or `router`. Its Internet Options show `router` as IPv6 Mode Native with IPv6 Connection Sharing on.
 
 ### Optional
 
-- `dhcp_client_id` (String) The client ID its DHCP requests send (`waDC`); empty for none.
+> **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
+
+- `dhcp_client_id` (String) The client ID its DHCP requests send (`waDC`).
+- `dns_servers` (List of String) One or two IPv4 DNS servers (`waD1`, `waD2`), in place of those DHCP or PPPoE gives.
+- `domain_name` (String) Its domain name (`waDN`).
+- `global_hostname` (String) The dynamic global hostname (`wbHN`).
+- `global_hostname_password_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The dynamic global hostname's password (`wbHP`). Write-only.
+- `global_hostname_password_wo_version` (Number) Change it to write `global_hostname_password_wo`.
+- `global_hostname_user` (String) The dynamic global hostname's user (`wbHU`).
+- `ipv4_address` (String) Its static IPv4 address (`waIP`). Only with `static`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv4_router` (String) Its static router (`waRA`). Only with `static`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv4_subnet_mask` (String) Its static subnet mask (`waSM`). Only with `static`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv6_default_route` (String) Its IPv6 default route (`6Wgw`). Only with `manually`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv6_delegated_prefix` (String) Its delegated IPv6 prefix as `address/length` (`6PDa`, `6PDl`). Only with `manually`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv6_dns_servers` (List of String) One or two IPv6 DNS servers (`6NS1`, `6NS2`).
+- `ipv6_lan_address` (String) Its IPv6 LAN address (`6Lad`). Only with `manually`: null otherwise, when it can't be set. Left as it is when unset.
+- `ipv6_wan_address` (String) Its IPv6 WAN address (`6Wad`). Only with `manually`: null otherwise, when it can't be set. Left as it is when unset.
+- `pppoe_account_name` (String) The PPPoE account name (`peUN`).
+- `pppoe_connection` (String) When PPPoE connects (`peAC`, `peSC`): `always-on`, `automatic` or `manual`. Only with `pppoe`: null otherwise, when it can't be set. Left as it is when unset.
+- `pppoe_password_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The PPPoE password (`pePW`). Write-only: written when `pppoe_password_wo_version` changes.
+- `pppoe_password_wo_version` (Number) Change it to write `pppoe_password_wo`.
+- `pppoe_service_name` (String) The PPPoE service name (`peSN`).
 
 ### Read-Only
 
+- `current_ipv4_address` (String) Its WAN IPv4 address in use (`waIP`).
+- `current_ipv4_router` (String) Its WAN router in use (`waRA`).
+- `current_ipv4_subnet_mask` (String) Its WAN subnet mask in use (`waSM`).
+- `current_ipv6_address` (String) Its WAN IPv6 address in use (`6Wad`).
 - `id` (String) The ID of this resource.
-- `ipv4_address` (String) Its WAN IPv4 address (`waIP`), as its lease gave it.
-- `ipv4_router` (String) Its WAN IPv4 router (`waRA`).
-- `ipv4_subnet_mask` (String) Its WAN IPv4 subnet mask (`waSM`).
-- `ipv6_address` (String) Its WAN IPv6 address (`6Wad`).
 
 ## Import
 

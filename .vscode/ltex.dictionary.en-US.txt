@@ -3,10 +3,13 @@ AirPort
 BSSID
 golangci
 golangci-lint
+IGMP
 IPPROTO
 NTP
 OpenTofu
 PMP
+PPPoE
+PSK
 setsockopt
 syslog
 tfplugindocs

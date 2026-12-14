@@ -102,8 +102,11 @@ func (p *AirPortProvider) Resources(_ context.Context) []func() resource.Resourc
 	return []func() resource.Resource{
 		NewBaseStationResource,
 		NewInternetResource,
+		NewWirelessResource,
 		NewNetworkResource,
-		NewWiFiRadioResource,
+		NewGuestNetworkResource,
+		NewIPv6FirewallResource,
+		NewTimedAccessResource,
 	}
 }
 

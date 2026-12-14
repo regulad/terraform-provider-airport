@@ -2,12 +2,12 @@
 page_title: "airport_network Resource - AirPort"
 subcategory: ""
 description: |-
-  How the base station shares its connection: its router mode, NAT-PMP and DHCP server. A base station has one; import it with any ID. Destroying it only removes it from state.
+  How the base station shares its connection, AirPort Utility's Network tab and its Network Options in bridge mode. A base station has one; import it with any ID. Destroying it only removes it from state.
 ---
 
 # `airport_network` (Resource)
 
-How the base station shares its connection: its router mode, NAT-PMP and DHCP server. A base station has one; import it with any ID. Destroying it only removes it from state.
+How the base station shares its connection, AirPort Utility's Network tab and its Network Options in bridge mode. A base station has one; import it with any ID. Destroying it only removes it from state.
 
 ## Example Usage
 
@@ -15,8 +15,12 @@ How the base station shares its connection: its router mode, NAT-PMP and DHCP se
 # A base station that bridges its Wi-Fi networks onto the network its WAN
 # port is on, which hands out the addresses.
 resource "airport_network" "this" {
-  router_mode = "bridge"
-  nat_pmp     = false
+  router_mode            = "bridge"
+  access_control_enabled = false
+  block_incoming_ipv6    = true
+  allow_teredo           = false
+  allow_incoming_ipsec   = true
+  igmp_snooping          = false
 }
 ```
 
@@ -25,14 +29,12 @@ resource "airport_network" "this" {
 
 ### Required
 
-- `nat_pmp` (Boolean) Whether NAT-PMP is on (`naFl`). Kept in bridge mode, where without NAT it has no effect.
-- `router_mode` (String) `dhcp-and-nat`, `dhcp-only`, `nat-only` or `bridge`, which AirPort Utility calls Off (Bridge Mode). Read from whether its DHCP server (`raDS`) and NAT (`raNA`) are on.
-
-### Optional
-
-- `dhcp_lease_time` (Number) Its DHCP leases' length, in seconds (`dhLe`). Left as it is when unset.
-- `dhcp_range_end` (String) The last IPv4 address its DHCP server leases (`dhEn`). Kept in bridge mode, where it is unused. Left as it is when unset.
-- `dhcp_range_start` (String) The first IPv4 address its DHCP server leases (`dhBg`). Kept in bridge mode, where it is unused. Left as it is when unset.
+- `access_control_enabled` (Boolean) Enable Access Control (each radio's `acEn`).
+- `allow_incoming_ipsec` (Boolean) Allow incoming IPSec authentication (`6sec`).
+- `allow_teredo` (Boolean) Allow Teredo tunnels (`6trd`).
+- `block_incoming_ipv6` (Boolean) Block incoming IPv6 connections (`6sfw`).
+- `igmp_snooping` (Boolean) Enable IGMP Snooping (`IGMP`).
+- `router_mode` (String) `dhcp-and-nat`, `dhcp-only`, `nat-only` or `bridge`, AirPort Utility's Off (Bridge Mode). Its two settings are Provide Addresses (`raDS`) and NAT Service (`raNA`). Only `bridge` is supported: functionality outside bridge mode is not implemented.
 
 ### Read-Only
 

@@ -2,22 +2,28 @@
 page_title: "airport_base_station Resource - AirPort"
 subcategory: ""
 description: |-
-  The base station's own settings: its name, NTP server, logging, and firmware update check. A base station has one; import it with any ID. Destroying it only removes it from state.
+  The base station's name and password, AirPort Utility's Base Station tab. A base station has one; import it with any ID. Destroying it only removes it from state.
 ---
 
 # `airport_base_station` (Resource)
 
-The base station's own settings: its name, NTP server, logging, and firmware update check. A base station has one; import it with any ID. Destroying it only removes it from state.
+The base station's name and password, AirPort Utility's Base Station tab. A base station has one; import it with any ID. Destroying it only removes it from state.
 
 ## Example Usage
 
 ```terraform
+variable "base_station_password" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "airport_base_station" "this" {
-  name                     = "Example AirPort Extreme"
-  ntp_server               = "time.apple.com"
-  syslog_level             = 5
-  firmware_update_check    = true
-  firmware_update_interval = 604800 # weekly
+  name = "Example AirPort Extreme"
+
+  # Raise password_wo_version to write password_wo.
+  password_wo         = var.base_station_password
+  password_wo_version = 1
 }
 ```
 
@@ -26,11 +32,14 @@ resource "airport_base_station" "this" {
 
 ### Required
 
-- `firmware_update_check` (Boolean) Whether it checks for firmware updates (`SUEn`).
-- `firmware_update_interval` (Number) How often it checks, in seconds (`SUFq`).
 - `name` (String) The base station's name (`syNm`).
-- `ntp_server` (String) The host name of the NTP server it sets its clock from (`ntSV`).
-- `syslog_level` (Number) The level of the messages it logs, 0 to 7 (`slvl`).
+
+### Optional
+
+> **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
+
+- `password_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The base station's password (`syPW`), which the provider signs in with. Write-only: it never reaches state, and is written when `password_wo_version` changes. Once it is written, set the provider's `password` to it.
+- `password_wo_version` (Number) Change it to write `password_wo`.
 
 ### Read-Only
 

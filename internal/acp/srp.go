@@ -235,4 +235,4 @@ func authenticate(c *conn, password string, random io.Reader) error {
 }
 
 // ErrAuthentication is returned when the base station refuses the password.
-var ErrAuthentication = errors.New("acp: the base station refused the password")
+var ErrAuthentication = errors.New("acp: the base station refused the password, or is refusing sign-ins for now")

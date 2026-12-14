@@ -29,4 +29,9 @@ test:
 testlive:
 	AIRPORT_LIVE=1 go test -v -count=1 -run '^TestLive' ./internal/acp/
 
-.PHONY: default build install lint generate docs-validate fmt test testlive
+# The live write tests, which change a real base station and put it back: see
+# internal/acp/write_test.go.
+testlivewrite:
+	AIRPORT_LIVE_WRITE=1 go test -v -count=1 -run '^TestLiveWrite' ./internal/acp/
+
+.PHONY: default build install lint generate docs-validate fmt test testlive testlivewrite

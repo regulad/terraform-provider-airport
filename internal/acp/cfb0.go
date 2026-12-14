@@ -73,6 +73,16 @@ func (d *Dict) Keys() []string {
 // Len returns the number of keys.
 func (d *Dict) Len() int { return len(d.keys) }
 
+// Clone returns a copy of d whose keys can be set without changing d. The
+// values themselves are shared.
+func (d *Dict) Clone() *Dict {
+	c := &Dict{keys: d.Keys(), values: make(map[string]any, len(d.values))}
+	for k, v := range d.values {
+		c.values[k] = v
+	}
+	return c
+}
+
 // Marshal encodes v as one complete CFB0 object. v is a bool, Int, an
 // unsigned or non-negative integer, string, []byte, []any or *Dict.
 func Marshal(v any) ([]byte, error) {

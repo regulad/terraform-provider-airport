@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sync"
 	"time"
 )
 
@@ -40,11 +41,65 @@ func (e *PropertyError) Error() string {
 
 // Session is one signed-in connection.
 type Session struct {
-	c *conn
+	c       *conn
+	release func()
 }
 
-// Open connects and signs in.
+// hostLocks hold one session at a time per base station: a burst of sign-ins
+// gets the same refusal as a wrong password (status -6754).
+var hostLocks sync.Map
+
+func lockHost(host string) func() {
+	m, _ := hostLocks.LoadOrStore(host, &sync.Mutex{})
+	mu := m.(*sync.Mutex) //nolint:forcetypeassert // only *sync.Mutex is stored
+	mu.Lock()
+	return mu.Unlock
+}
+
+// configLocks hold one change at a time per base station. A change reads the
+// whole profile and writes it back with its own settings changed, so two at
+// once would leave only the later one's in the profile.
+var configLocks sync.Map
+
+// LockConfig holds the base station's configuration for one change, from
+// reading it to reading it back, and returns the function that releases it.
+// It is separate from the session lock, which each read and write in between
+// takes in turn.
+func (cl *Client) LockConfig() func() {
+	m, _ := configLocks.LoadOrStore(cl.Host, &sync.Mutex{})
+	mu := m.(*sync.Mutex) //nolint:forcetypeassert // only *sync.Mutex is stored
+	mu.Lock()
+	return mu.Unlock
+}
+
+// signInRetries are the waits before trying a refused sign-in again: the
+// base station refuses one for a moment after a burst of them, with the
+// status a wrong password gets.
+var signInRetries = []time.Duration{3 * time.Second, 6 * time.Second}
+
+// Open connects and signs in, one session at a time per base station.
 func (cl *Client) Open(ctx context.Context) (*Session, error) {
+	release := lockHost(cl.Host)
+	for attempt := 0; ; attempt++ {
+		s, err := cl.open(ctx)
+		if err == nil {
+			s.release = release
+			return s, nil
+		}
+		if !errors.Is(err, ErrAuthentication) || attempt >= len(signInRetries) {
+			release()
+			return nil, err
+		}
+		select {
+		case <-ctx.Done():
+			release()
+			return nil, ctx.Err()
+		case <-time.After(signInRetries[attempt]):
+		}
+	}
+}
+
+func (cl *Client) open(ctx context.Context) (*Session, error) {
 	timeout := cl.Timeout
 	if timeout == 0 {
 		timeout = 20 * time.Second
@@ -65,7 +120,14 @@ func (cl *Client) Open(ctx context.Context) (*Session, error) {
 }
 
 // Close ends the session.
-func (s *Session) Close() error { return s.c.Close() }
+func (s *Session) Close() error {
+	err := s.c.Close()
+	if s.release != nil {
+		s.release()
+		s.release = nil
+	}
+	return err
+}
 
 func (s *Session) deadline(ctx context.Context) {
 	if d, ok := ctx.Deadline(); ok {
