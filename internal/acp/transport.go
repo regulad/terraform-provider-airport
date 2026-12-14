@@ -96,9 +96,9 @@ func dial(ctx context.Context, host string, timeout time.Duration) (*conn, error
 			var setErr error
 			err := rc.Control(func(fd uintptr) {
 				if network == "tcp6" {
-					setErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IPV6, syscall.IPV6_UNICAST_HOPS, 255) //nolint:gosec // a socket descriptor
+					setErr = setsockoptInt(fd, syscall.IPPROTO_IPV6, syscall.IPV6_UNICAST_HOPS, 255)
 				} else {
-					setErr = syscall.SetsockoptInt(int(fd), syscall.IPPROTO_IP, syscall.IP_TTL, 255) //nolint:gosec // a socket descriptor
+					setErr = setsockoptInt(fd, syscall.IPPROTO_IP, syscall.IP_TTL, 255)
 				}
 			})
 			if err != nil {

@@ -1,3 +1,9 @@
+## 0.1.1 (December 13, 2026)
+
+BUG FIXES:
+
+* The provider builds for Windows, which 0.1.0 did not.
+
 ## 0.1.0 (December 13, 2026)
 
 FEATURES:
