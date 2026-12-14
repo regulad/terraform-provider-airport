@@ -22,8 +22,9 @@ func TestLiveRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
 	values, failures, err := s.ReadProperties(ctx, "syNm", "waIP", "laIP", "raDS", "raNA", "WiFi", "bsRM")
+	// Closed before the wrong password's sign-in below, which waits for it.
+	_ = s.Close()
 	if err != nil {
 		t.Fatal(err)
 	}
